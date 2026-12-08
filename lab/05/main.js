@@ -1,8 +1,8 @@
 const LIMITE = 100;
 const LIMITE_DESCONTO = 150;
 const PERCENTUAL_DESCONTO = 0.1;
+const CHAVE_STORAGE = "lista_compras_itens";
 
-let itens = [];
 
 const inputNome = document.querySelector("#nome");
 const inputPreco = document.querySelector("#preco");
@@ -10,7 +10,6 @@ const inputQuantidade = document.querySelector("#quantidade");
 const btnAdicionar = document.querySelector("#btn-adicionar");
 const btnDesfazer = document.querySelector("#btn-desfazer");
 const btnLimpar = document.querySelector("#btn-limpar");
-
 const mensagemEl = document.querySelector("#mensagem");
 const qtdItensEl = document.querySelector("#qtd-itens");
 const totalEl = document.querySelector("#total");
@@ -18,6 +17,40 @@ const saldoEl = document.querySelector("#saldo");
 const descontoEl = document.querySelector("#desconto");
 const statusEl = document.querySelector("#status-orcamento");
 const listaEl = document.querySelector("#lista");
+
+
+function carregarItens() {
+    try {
+        const dadosSalvos = localStorage.getItem(CHAVE_STORAGE);
+
+        if (!dadosSalvos) {
+            return [];
+        }
+
+        const dadosConvertidos = JSON.parse(dadosSalvos);
+
+        if (!Array.isArray(dadosConvertidos)) {
+            return [];
+        }
+
+        return dadosConvertidos;
+    } catch (erro) {
+        console.error("Erro ao carregar itens do localStorage:", erro);
+        return [];
+    }
+}
+
+function salvarItens() {
+    try {
+        const dadosSerializados = JSON.stringify(itens);
+        localStorage.setItem(CHAVE_STORAGE, dadosSerializados);
+    } catch (erro) {
+        console.error("Erro ao salvar itens no localStorage:", erro);
+    }
+}
+
+let itens = carregarItens();
+
 
 function atualizarTela() {
     listaEl.innerHTML = "";
@@ -87,12 +120,13 @@ btnAdicionar.addEventListener("click", function () {
     }
 
     mensagemEl.textContent = "";
-
     itens.push({
         nome: nome,
         preco: preco,
         quantidade: quantidade,
     });
+    salvarItens();
+
 
     inputNome.value = "";
     inputPreco.value = "";
@@ -111,12 +145,16 @@ btnDesfazer.addEventListener("click", function () {
 
     mensagemEl.textContent = "";
     itens.pop();
+    salvarItens();
     atualizarTela();
 });
 
 // Limpar toda a lista
 btnLimpar.addEventListener("click", function () {
     itens = [];
+    salvarItens();
     mensagemEl.textContent = "";
     atualizarTela();
 });
+
+atualizarTela();
