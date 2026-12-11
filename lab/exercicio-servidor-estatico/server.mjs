@@ -33,7 +33,7 @@ const server = http.createServer(async (req, res) => {
         safePathname = decodeURIComponent(rawPath);
       } catch {
         res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8 '});
-        return res.end('400 - Requisição inválida. ');
+        return res.end('400 - Requisi inválida. ');
       }
     }
     const requestedPath = pathname === '/' ? '/index.html' : pathname;
