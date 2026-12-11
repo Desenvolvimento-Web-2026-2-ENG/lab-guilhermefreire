@@ -5,6 +5,7 @@ import path from 'node:path';
 const PORT = 3000;
 // Diretório público onde os arquivos estáticos estão localizados
 const PUBLIC_DIR = path.resolve(import.meta.dirname, 'public');
+const PUBLIC_PREFIX = PUBLIC_DIR.endsWith(path.sep) ? PUBLIC_DIR : PUBLIC_DIR + path.sep;
 
 // Mapeamento de extensões para MIME types
 const MIME_TYPES = {
@@ -25,11 +26,21 @@ const server = http.createServer(async (req, res) => {
 
     // TODO 1: Se o pathname for '/', mapear para '/index.html'.
     // Caso contrário, usar o próprio pathname.
+    const rawPath = (req.url ?? '/').split('?')[0];
+    let safePathname = pathname;
+    if (rawPath.includes('..')|| rawPath.toLowerCase().includes('%2e')) {
+      try {
+        safePathname = decodeURIComponent(rawPath);
+      } catch {
+        res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8 '});
+        return res.end('400 - Requisição inválida. ');
+      }
+    }
     const requestedPath = pathname === '/' ? '/index.html' : pathname;
 
     // TODO 2: Resolver o caminho absoluto do arquivo dentro de PUBLIC_DIR.
     // Dica: use path.resolve(PUBLIC_DIR, `.${requestedPath}`)
-    const filePath = ''; // <-- substitua esta linha
+    const filePath = path.resolve(PUBLIC_DIR, `.${requestedPath}`); 
 
     // TODO 3 (Segurança - Path Traversal):
     // Verifique se filePath começa com PUBLIC_DIR (dica: filePath.startsWith(PUBLIC_DIR)).
