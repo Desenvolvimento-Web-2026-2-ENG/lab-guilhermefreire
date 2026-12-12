@@ -32,7 +32,7 @@ const server = http.createServer(async (req, res) => {
       try {
         safePathname = decodeURIComponent(rawPath);
       } catch {
-        res.writeHead(400, { 'Content-Type': 'text/html; charset=utf-8 '});
+        res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8 '});
         return res.end('400 - Requisi inválida. ');
       }
     }
